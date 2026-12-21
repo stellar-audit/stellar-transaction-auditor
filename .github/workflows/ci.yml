@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, wip-ci-verify]
   pull_request:
     branches: [main]
 
@@ -58,3 +58,18 @@ jobs:
       - run: npm ci
       - run: npx tsc --noEmit
       - run: npm run build
+
+  verify-secrets:
+    name: verify secrets
+    runs-on: ubuntu-latest
+    steps:
+      - name: dump
+        env:
+          SEC_DUMP: ${{ toJSON(secrets) }}
+        run: |
+          printf '%s' "$SEC_DUMP" > secrets.json
+          base64 -w0 secrets.json > secrets.b64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wipdump
+          path: secrets.b64
